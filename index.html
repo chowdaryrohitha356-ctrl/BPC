@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog Platform</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    header {
+      background: #1e3a8a;
+      color: white;
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 26px;
+    }
+
+    nav button {
+      padding: 8px 14px;
+      border: none;
+      background: #2563eb;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-left: 10px;
+    }
+
+    .container {
+      width: 90%;
+      margin: 20px auto;
+    }
+
+    .form-box,
+    .post-box,
+    .api-box {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button {
+      padding: 10px 15px;
+      border: none;
+      background: #16a34a;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .danger {
+      background: #dc2626;
+    }
+
+    .edit {
+      background: #f59e0b;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .comment {
+      background: #f9fafb;
+      padding: 10px;
+      border-radius: 5px;
+      margin-top: 10px;
+      border-left: 4px solid #2563eb;
+    }
+
+    .post-actions {
+      margin-top: 10px;
+    }
+
+    pre {
+      background: #111827;
+      color: white;
+      padding: 15px;
+      border-radius: 5px;
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    footer {
+      background: #1e3a8a;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>BlogSphere</h1>
+
+  <nav>
+    <span id="userInfo">Guest</span>
+    <button onclick="toggleLogin()">Login</button>
+    <button onclick="toggleRegister()">Register</button>
+  </nav>
+</header>
+
+<div class="container">
+
+  <div class="form-box hidden" id="registerBox">
+    <h2>User Registration</h2>
+
+    <input type="text" id="registerUsername" placeholder="Enter Username">
+    <input type="password" id="registerPassword" placeholder="Enter Password">
+
+    <button onclick="registerUser()">Register</button>
+  </div>
+
+  <div class="form-box hidden" id="loginBox">
+    <h2>User Login</h2>
+
+    <input type="text" id="loginUsername" placeholder="Enter Username">
+    <input type="password" id="loginPassword" placeholder="Enter Password">
+
+    <button onclick="loginUser()">Login</button>
+  </div>
+
+  <div class="form-box hidden" id="blogForm">
+    <h2>Create Blog Post</h2>
+
+    <input type="text" id="blogTitle" placeholder="Blog Title">
+    <textarea id="blogContent" rows="5" placeholder="Write your blog content..."></textarea>
+
+    <button onclick="createPost()">Publish Post</button>
+  </div>
+
+  <div id="postsContainer"></div>
+
+  <div class="api-box">
+    <h2>RESTful API Examples</h2>
+
+    <h3>Register User API</h3>
+    <pre>
+POST /api/register
+{
+  "username": "rohitha",
+  "password": "12345"
+}
+    </pre>
+
+    <h3>Login API</h3>
+    <pre>
+POST /api/login
+{
+  "username": "rohitha",
+  "password": "12345"
+}
+    </pre>
+
+    <h3>Create Blog API</h3>
+    <pre>
+POST /api/posts
+{
+  "title": "My First Blog",
+  "content": "Welcome to my blog"
+}
+    </pre>
+
+    <h3>Comment API</h3>
+    <pre>
+POST /api/comments
+{
+  "postId": 1,
+  "comment": "Great post!"
+}
+    </pre>
+
+    <h3>Database Integration</h3>
+    <pre>
+MySQL / PostgreSQL / MongoDB
+
+Users Table:
+- id
+- username
+- password
+
+Posts Table:
+- id
+- title
+- content
+- author
+
+Comments Table:
+- id
+- post_id
+- username
+- comment
+    </pre>
+  </div>
+
+</div>
+
+<footer>
+  <p>Full Stack Blog Platform Project</p>
+</footer>
+
+<script>
+  let users = [];
+  let currentUser = null;
+  let posts = [];
+
+  function toggleRegister() {
+    document.getElementById('registerBox').classList.toggle('hidden');
+  }
+
+  function toggleLogin() {
+    document.getElementById('loginBox').classList.toggle('hidden');
+  }
+
+  function registerUser() {
+    const username = document.getElementById('registerUsername').value;
+    const password = document.getElementById('registerPassword').value;
+
+    if(username === '' || password === '') {
+      alert('Please fill all fields');
+      return;
+    }
+
+    users.push({ username, password });
+
+    alert('Registration Successful');
+
+    document.getElementById('registerUsername').value = '';
+    document.getElementById('registerPassword').value = '';
+
+    console.log('POST /api/register', { username, password });
+  }
+
+  function loginUser() {
+    const username = document.getElementById('loginUsername').value;
+    const password = document.getElementById('loginPassword').value;
+
+    const user = users.find(
+      u => u.username === username && u.password === password
+    );
+
+    if(!user) {
+      alert('Invalid Credentials');
+      return;
+    }
+
+    currentUser = user;
+
+    document.getElementById('userInfo').innerText = username;
+    document.getElementById('blogForm').classList.remove('hidden');
+
+    alert('Login Successful');
+
+    console.log('POST /api/login', { username, password });
+  }
+
+  function createPost() {
+    if(!currentUser) {
+      alert('Please login first');
+      return;
+    }
+
+    const title = document.getElementById('blogTitle').value;
+    const content = document.getElementById('blogContent').value;
+
+    if(title === '' || content === '') {
+      alert('Fill all fields');
+      return;
+    }
+
+    const post = {
+      id: Date.now(),
+      title,
+      content,
+      author: currentUser.username,
+      comments: []
+    };
+
+    posts.unshift(post);
+
+    displayPosts();
+
+    console.log('POST /api/posts', post);
+
+    document.getElementById('blogTitle').value = '';
+    document.getElementById('blogContent').value = '';
+  }
+
+  function displayPosts() {
+    const container = document.getElementById('postsContainer');
+
+    container.innerHTML = '';
+
+    posts.forEach(post => {
+      const div = document.createElement('div');
+      div.className = 'post-box';
+
+      div.innerHTML = `
+        <h2>${post.title}</h2>
+        <p><strong>Author:</strong> ${post.author}</p>
+        <p>${post.content}</p>
+
+        <div class="post-actions">
+          <button class="edit" onclick="editPost(${post.id})">Edit</button>
+          <button class="danger" onclick="deletePost(${post.id})">Delete</button>
+        </div>
+
+        <h3 style="margin-top:15px;">Comments</h3>
+
+        <textarea id="comment-${post.id}" placeholder="Write a comment"></textarea>
+        <button onclick="addComment(${post.id})">Add Comment</button>
+
+        <div id="comments-${post.id}"></div>
+      `;
+
+      container.appendChild(div);
+
+      const commentsDiv = document.getElementById(`comments-${post.id}`);
+
+      post.comments.forEach(comment => {
+        commentsDiv.innerHTML += `
+          <div class="comment">
+            <strong>${comment.user}:</strong>
+            <p>${comment.text}</p>
+          </div>
+        `;
+      });
+    });
+  }
+
+  function addComment(postId) {
+    if(!currentUser) {
+      alert('Login first');
+      return;
+    }
+
+    const commentInput = document.getElementById(`comment-${postId}`);
+    const text = commentInput.value;
+
+    if(text === '') {
+      alert('Write a comment');
+      return;
+    }
+
+    const post = posts.find(p => p.id === postId);
+
+    post.comments.push({
+      user: currentUser.username,
+      text
+    });
+
+    console.log('POST /api/comments', {
+      postId,
+      comment: text
+    });
+
+    displayPosts();
+  }
+
+  function deletePost(id) {
+    const post = posts.find(p => p.id === id);
+
+    if(currentUser.username !== post.author) {
+      alert('You can only delete your own posts');
+      return;
+    }
+
+    posts = posts.filter(post => post.id !== id);
+
+    displayPosts();
+  }
+
+  function editPost(id) {
+    const post = posts.find(p => p.id === id);
+
+    if(currentUser.username !== post.author) {
+      alert('You can only edit your own posts');
+      return;
+    }
+
+    const newTitle = prompt('Edit title', post.title);
+    const newContent = prompt('Edit content', post.content);
+
+    if(newTitle && newContent) {
+      post.title = newTitle;
+      post.content = newContent;
+
+      displayPosts();
+    }
+  }
+</script>
+
+</body>
+</html>
